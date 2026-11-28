@@ -15,6 +15,10 @@
  */
 
 // ---------- settings ----------
+// The live form's address (the current deployment). Emails and pages use this rather than asking Google,
+// because Google can return an old, archived address. Only change it if the deployment link ever changes.
+const FORM_URL = 'https://script.google.com/macros/s/AKfycbybD2ebZSsQfxxWF7kklOMTVtCpKjmN0k9enIuQJRS89h-AsUJW8_U6zwlz4gB2Bcnr/exec';
+
 // Fallbacks only: set the real values in Project Settings > Script Properties (see the note at the top).
 const DEFAULTS = {
   DASHBOARD_PASSWORD: '',
@@ -24,6 +28,7 @@ const DEFAULTS = {
 };
 function setting_(name) { const v = PropertiesService.getScriptProperties().getProperty(name); return (v != null && String(v).trim() !== '') ? String(v).trim() : DEFAULTS[name]; }
 function alertEmails_() { return setting_('ALERT_EMAILS').split(/[,;\s]+/).map(s => s.trim()).filter(s => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)); }
+function formUrl_() { if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(FORM_URL)) return FORM_URL; try { return ScriptApp.getService().getUrl(); } catch (e) { return ''; } }
 function siteUrl_() { const u = setting_('SITE_URL'); return /^https?:\/\/\S+$/.test(u) ? u : ''; }
 const EVENTS = [
   { id: 'sangeet',   name: 'Pithi / Sangeet' },
@@ -41,7 +46,7 @@ function doGet(e) {
   if (p.view === 'dashboard') {
     const t = HtmlService.createTemplateFromFile('Dashboard');
     t.key = p.key || '';
-    t.url = ScriptApp.getService().getUrl();
+    t.url = formUrl_();
     t.site = siteUrl_();
     return t.evaluate()
       .setTitle('RSVP Dashboard · Virani & Sorathia')
@@ -49,7 +54,7 @@ function doGet(e) {
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   const ti = HtmlService.createTemplateFromFile('Index');
-  ti.url = ScriptApp.getService().getUrl();
+  ti.url = formUrl_();
   ti.site = siteUrl_();
   return ti.evaluate()
     .setTitle('RSVP · Virani weds Sorathia')
@@ -212,7 +217,7 @@ function totals_() {
 function kids_(n) { return n + ' ' + (n === 1 ? 'child' : 'kids'); }
 function adults_(n) { return n + ' ' + (n === 1 ? 'adult' : 'adults'); }
 function mailWrap_(inner) {
-  let url = ''; try { url = ScriptApp.getService().getUrl(); } catch (e) {}
+  const url = formUrl_();
   return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#4E1A31;line-height:1.5;max-width:520px">' + inner +
     (url ? '<a href="' + url + '?view=dashboard" style="display:inline-block;padding:9px 18px;border-radius:999px;background:#8E2450;color:#ffffff;text-decoration:none;font-size:13px;letter-spacing:1px">OPEN YOUR DASHBOARD</a>' : '') +
     '<p style="margin:18px 0 0;color:#B8873B;font-size:12px">Virani &amp; Sorathia · Wedding RSVP</p></div>';
