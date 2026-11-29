@@ -103,17 +103,44 @@ function saveReply(payload) {
 }
 
 // ---------- called from the dashboard ----------
-function getDashboard(secret) {
+function checkSecret_(secret) {
   const real = PropertiesService.getScriptProperties().getProperty('DASHBOARD_KEY');
   const s = String(secret || '');
   const pass = setting_('DASHBOARD_PASSWORD');
   const okPass = pass && pass !== 'CHANGE-ME' && s === pass;
   const okKey = real && s === real;
   if (!okPass && !okKey) { Utilities.sleep(1200); throw new Error('That password isn\'t right.'); }
+}
+function getDashboard(secret) {
+  checkSecret_(secret);
   const sh = sheet_(FAMILY_SHEET);
   const n = sh.getLastRow() - 1;
   const rows = n > 0 ? sh.getRange(2, 1, n, 8).getValues() : [];
   return { families: rows.filter(r => r[0]).map(rowToFamily_), open: isOpen_() };
+}
+
+// Removes one reply (used by the dashboard's "Remove this reply" button on possible duplicates):
+// deletes its row in Replies and every one of its guests in Guests, so the totals stay right.
+function removeReply(secret, id, phone) {
+  checkSecret_(secret);
+  id = String(id || ''); phone = digits_(phone);
+  if (!id) throw new Error('Something went wrong. Please refresh and try again.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const fam = sheet_(FAMILY_SHEET), g = sheet_(GUEST_SHEET);
+    const fn = fam.getLastRow() - 1;
+    const famRows = fn > 0 ? fam.getRange(2, 1, fn, 6).getValues() : [];
+    const i = famRows.findIndex(r => String(r[0]) === id);
+    if (i < 0) throw new Error('That reply was already removed. Refresh the dashboard.');
+    if (phone && digits_(famRows[i][5]) !== phone) throw new Error('That reply has changed. Refresh the dashboard and try again.');
+    const family = String(famRows[i][4]);
+    const gn = g.getLastRow() - 1;
+    const gRows = gn > 0 ? g.getRange(2, 1, gn, 1).getValues() : [];
+    for (let k = gRows.length - 1; k >= 0; k--) if (String(gRows[k][0]) === id) g.deleteRow(k + 2);
+    fam.deleteRow(i + 2);
+    return { ok: true, family: family };
+  } finally { lock.releaseLock(); }
 }
 
 // ---------- one-time setup: run this once from the editor ----------

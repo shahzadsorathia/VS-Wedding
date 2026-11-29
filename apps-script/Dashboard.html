@@ -91,6 +91,10 @@ td .names { margin-top: 4px; }
 .tchip.bride { background: #FBE4EE; color: var(--rose); } .tchip.groom { background: #F7EEDB; color: #8A5A1C; }
 .tchip.sm { font-size: .6rem; padding: 2px 8px; vertical-align: middle; letter-spacing: .1em; }
 .dup { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: #FDF1D6; color: #7A4E0E; font-family: var(--font-ui); font-size: .7rem; letter-spacing: .02em; }
+.rmrep { display: block; margin-top: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid #C98A1E; background: #fff; color: #7A4E0E; font: inherit; font-family: var(--font-ui); font-size: .72rem; cursor: pointer; }
+.rmrep.armed { background: #8E2450; border-color: #8E2450; color: #fff; }
+.rmrep:disabled { opacity: .6; cursor: default; }
+.rmmsg { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #E8F3E8; color: #2E5A2E; font-family: var(--font-ui); font-size: .82rem; }
 .dupnote { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #FDF1D6; color: #7A4E0E; font-family: var(--font-ui); font-size: .82rem; }
 
 .mono-link { display: inline-block; border-radius: 50%; line-height: 0; transition: transform .2s ease; }
@@ -139,6 +143,7 @@ td .names { margin-top: 4px; }
           <input class="find" id="find" type="search" placeholder="Search a name or phone" aria-label="Search the guest list">
         </div>
       </div>
+      <p class="rmmsg" id="rmmsg" hidden></p>
       <p class="dupnote" id="dupnote" hidden></p>
       <div class="tbl"><table>
         <thead><tr><th>Family</th><th>Pithi / Sangeet</th><th>Nikkah</th><th>Reception</th></tr></thead>
@@ -195,10 +200,10 @@ function renderDash() {
   }));
   const dups = Object.keys(dupOf).length;
   $("#dupnote").hidden = !dups;
-  $("#dupnote").textContent = dups ? `${dups} replies look like possible duplicates (marked below). Check them before giving final numbers; delete the extra one in the Google Sheet.` : "";
+  $("#dupnote").textContent = dups ? `${dups} replies look like possible duplicates (marked below). Check them before giving final numbers; tap “Remove this reply” on the extra one.` : "";
   const td = t.replace(/\D/g, "");
   const rows = state.filter(h => side === "all" || h.side === side).filter(h => !t || h.family.toLowerCase().includes(t) || h.people.some(x => fullName(x).toLowerCase().includes(t)) || (td.length >= 3 && String(h.phone || "").includes(td)));
-  $("#rows").innerHTML = rows.map(h => `<tr><td class="name">${esc(h.family)} Family <span class="tchip sm ${h.side}">${h.side === "bride" ? "Bride" : "Groom"}</span><span class="sub">${esc(h.people.map(x => fullName(x) + kidTag(x)).join(", "))}</span><span class="sub">${esc(fmtPhone(h.phone))} · replied ${esc(h.at)}</span>${dupOf[h.id] ? `<span class="dup">Possible duplicate of ${esc(dupOf[h.id].map(o => o.family + " Family, " + fmtPhone(o.phone)).join("; "))}</span>` : ""}</td>
+  $("#rows").innerHTML = rows.map(h => `<tr><td class="name">${esc(h.family)} Family <span class="tchip sm ${h.side}">${h.side === "bride" ? "Bride" : "Groom"}</span><span class="sub">${esc(h.people.map(x => fullName(x) + kidTag(x)).join(", "))}</span><span class="sub">${esc(fmtPhone(h.phone))} · replied ${esc(h.at)}</span>${dupOf[h.id] ? `<span class="dup">Possible duplicate of ${esc(dupOf[h.id].map(o => o.family + " Family, " + fmtPhone(o.phone)).join("; "))}</span><button type="button" class="rmrep" data-id="${esc(h.id)}" data-phone="${esc(h.phone)}" data-name="${esc(h.family)} Family, ${esc(fmtPhone(h.phone))}">Remove this reply</button>` : ""}</td>
     ${EVENTS.map(e => { const y = h.people.filter(x => x.a[e.id]); return `<td>${y.length ? `<span class="chip yes">${y.length} of ${h.people.length}</span><span class="sub names">${esc(y.map(x => x.f + kidTag(x)).join(", "))}</span>` : `<span class="chip no">None</span>`}</td>`; }).join("")}
 </tr>`).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);font-family:var(--font-serif);font-style:italic">${state.length ? "No matching names." : "No replies yet."}</td></tr>`;
 }
@@ -225,6 +230,21 @@ $("#pwf").addEventListener("submit", e => {
   SECRET = v; const b = $("#pwb"); b.classList.add("busy"); b.textContent = "Opening…"; $("#pwerr").textContent = "";
   try { if ($("#rem").checked) localStorage.setItem(STORE, v); else localStorage.removeItem(STORE); } catch (x) {}
   load(true);
+});
+/* "Remove this reply" on possible duplicates: first tap asks to confirm, second tap removes it from the sheet. */
+let rmArmed = null, rmTimer = null;
+$("#rows").addEventListener("click", ev => {
+  const b = ev.target.closest(".rmrep"); if (!b || b.disabled) return;
+  if (rmArmed !== b) {
+    if (rmArmed) { rmArmed.classList.remove("armed"); rmArmed.textContent = "Remove this reply"; }
+    rmArmed = b; b.classList.add("armed"); b.textContent = "Tap again to remove the " + b.dataset.name;
+    clearTimeout(rmTimer); rmTimer = setTimeout(() => { if (rmArmed === b) { b.classList.remove("armed"); b.textContent = "Remove this reply"; rmArmed = null; } }, 6000);
+    return;
+  }
+  clearTimeout(rmTimer); rmArmed = null; b.disabled = true; b.textContent = "Removing…";
+  google.script.run.withSuccessHandler(r => { $("#rmmsg").hidden = false; $("#rmmsg").textContent = "Removed the " + r.family + " Family reply (and its guests) from the Google Sheet."; load(); })
+    .withFailureHandler(e => { b.disabled = false; b.classList.remove("armed"); b.textContent = "Remove this reply"; $("#rmmsg").hidden = false; $("#rmmsg").textContent = e.message || "Couldn't remove it. Please try again."; })
+    .removeReply(SECRET, b.dataset.id, b.dataset.phone);
 });
 $("#lockb").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (x) {} SECRET = ""; $("#pw").value = ""; showLock(); });
 $("#find").addEventListener("input", e => { q = e.target.value; renderDash(); });
