@@ -221,6 +221,12 @@ main, footer { overflow-x: clip; }
 .ev3 a.addr { color: #D9B9C6; } .ev3 a.addr:hover { color: #FFF4EE; }
 .spot a.addr { display: block; color: var(--muted); } .spot a.addr:hover { color: var(--rose); }
 #hotel-info a.addr { display: block; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1px; } #hotel-info .more { display: block; margin-top: 6px; }
+#hotel-info .group { display: block; margin-top: 12px; }
+#hotel-info .group > span { margin: 4px 7px; vertical-align: middle; }
+#hotel-info .group > span:first-child { margin-left: 0; }
+#hotel-info .gcode { display: inline-block; padding: 0 10px; border: 1px solid var(--gold); border-radius: 999px; background: color-mix(in srgb, var(--gold) 14%, transparent); font: inherit; color: inherit; }
+#hotel-info .gcode strong { font-weight: 700; color: var(--rose); }
+#hotel-info .gdate { display: inline-block; font: inherit; color: var(--muted); }
 .ev3 .links { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
 .ev3 .links .btn { padding: 9px 16px; font-size: .7rem; }
 @media (max-width: 860px) { .events3 { grid-template-columns: minmax(0, 1fr); max-width: 460px; margin-inline: auto; } }
@@ -718,6 +724,10 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
 .wine .eyebrow { color: var(--gold-soft); }
 /* header: bigger invisible tap areas (about 44 px tall) without changing how it looks */
 .nav ul a { padding: 14px 4px; margin: -14px -4px; }
+.nav .book-link .sm { display: none; }
+@media (max-width: 700px) { .nav .book-link .lg { display: none; } .nav .book-link .sm { display: inline; } }
+@media (max-width: 400px) { .nav > .wrap { min-height: 60px; } .nav ul { gap: 9px; } .nav a { letter-spacing: .04em; font-size: .64rem; } .nav-ctl { padding-left: 7px; } .nav .mono { width: 34px; height: 34px; } }
+@media (max-width: 340px) { .nav ul { gap: 7px; } .nav a { letter-spacing: .02em; font-size: .6rem; } .nav-ctl { padding-left: 5px; gap: 3px; } .nav-ctl button { width: 26px; height: 26px; } .nav .mono { width: 26px; height: 26px; } }
 .nav a[href="#top"], .nav-ctl button { position: relative; }
 .nav a[href="#top"]::after { content: ""; position: absolute; inset: -6px; }
 .nav-ctl button::after { content: ""; position: absolute; inset: -7px -2px; border-radius: 12px; }
@@ -768,6 +778,7 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
       <li class="hide-sm"><a href="#story">Our story</a></li>
       <li><a href="#celebrations">Events</a></li>
       <li><a href="#travel">Travel</a></li>
+      <li><a class="book-link" href="#stay"><span class="lg">Book a room</span><span class="sm">Hotel</span></a></li>
       <li><a class="rsvp-link" href="#rsvp">RSVP</a></li>
     </ul>
     <div class="nav-ctl" role="toolbar" aria-label="Card effects">
@@ -1005,7 +1016,7 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
     <div class="wrap box">
       <h2 class="h2" id="rsvp-h">Kindly reply</h2>
       <p>Let us know which celebrations you can attend.</p>
-      <a class="btn solid" id="rsvp-btn" href="#rsvp">RSVP</a>
+      <div class="actions" style="justify-content:center"><a class="btn solid" id="rsvp-btn" href="#rsvp">RSVP</a><a class="btn book-link" href="#stay">Book a room</a></div>
       <p class="contact" id="rsvp-note" hidden>The RSVP form opens soon.</p>
       <p class="contact" id="contact" hidden></p>
     </div>
@@ -1036,7 +1047,7 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
 /* ---------- Fill these in ---------- */
 const RSVP_URL = "https://script.google.com/macros/s/AKfycbybD2ebZSsQfxxWF7kklOMTVtCpKjmN0k9enIuQJRS89h-AsUJW8_U6zwlz4gB2Bcnr/exec";
 // Hotel room block. Fill these in when ready; the card shows "coming soon" until a name is set.
-const HOTEL = { name: "Hilton Garden Inn Denver South Park Meadows Area", address: "9290 Meridian Blvd, Englewood, CO 80112", code: "", deadline: "", url: "" };
+const HOTEL = { name: "Hilton Garden Inn Denver South Park Meadows Area", address: "9290 Meridian Blvd, Englewood, CO 80112", code: "90A", deadline: "24th December 2026", url: "https://group.hiltongardeninn.com/g7bxks" };
 // RSVP deadline as guests should read it, e.g. "1 January 2027". Empty shows "Kindly reply".
 const RSVP_DATE = "15th December 2026";
 // Background music when the tassel is pulled. The song is assets/audio/song.mp3.
@@ -1176,12 +1187,19 @@ function makeDhol() {
     document.getElementById("hotel-name").textContent = HOTEL.name;
     const info = document.getElementById("hotel-info"); info.replaceChildren();
     if (HOTEL.address) { const ad = document.createElement("a"); ad.className = "addr"; ad.textContent = HOTEL.address; ad.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(HOTEL.name + ", " + HOTEL.address); ad.target = "_blank"; ad.rel = "noopener"; info.append(ad); }
-    const more = [HOTEL.code && "Mention " + HOTEL.code + " for our room block", HOTEL.deadline && "Book by " + HOTEL.deadline].filter(Boolean).join(" · ");
-    const tail = document.createElement("span"); tail.className = "more"; tail.textContent = HOTEL.url ? (more ? more + "." : "") : "About 10 to 15 minutes from both venues. Booking link and group rate coming soon.";
-    if (tail.textContent) info.append(tail);
+    const tail = document.createElement("span"); tail.className = "more"; tail.textContent = "About 10 to 15 minutes from both venues. Free parking." + (HOTEL.url ? "" : " Booking link and group rate coming soon.");
+    info.append(tail);
+    if (HOTEL.url && (HOTEL.code || HOTEL.deadline)) {
+      const g = document.createElement("span"); g.className = "group";
+      if (HOTEL.code) { const c = document.createElement("span"); c.className = "gcode"; c.append("Group code "); const b = document.createElement("strong"); b.textContent = HOTEL.code; c.append(b); g.append(c); }
+      if (HOTEL.deadline) { const d = document.createElement("span"); d.className = "gdate"; d.textContent = "Book by " + HOTEL.deadline; g.append(d); }
+      info.append(g);
+    }
     document.getElementById("stay-step").textContent = (HOTEL.url ? "Our room block is just below." : "Our suggested hotel is just below.") + " Two big days are ahead.";
   }
   if (HOTEL.url) { h.href = HOTEL.url; h.target = "_blank"; h.rel = "noopener"; } else h.hidden = true;
+  /* "Book a room" beside RSVP (menu bar and Kindly reply): opens the booking link once set, until then jumps to the hotel card. */
+  if (HOTEL.url) document.querySelectorAll("a.book-link").forEach(n => { n.href = HOTEL.url; n.target = "_blank"; n.rel = "noopener"; });
   if (RSVP_DATE) document.getElementById("rsvp-h").innerHTML = "Kindly reply by " + RSVP_DATE.replace(/(\d)(st|nd|rd|th)\b/, '$1<sup class="th">$2</sup>');
   if (CONTACT.name || CONTACT.phone) { const c = document.getElementById("contact"); c.textContent = "Questions? Message " + [CONTACT.name, CONTACT.phone].filter(Boolean).join(" at "); c.hidden = false; }
 })();
@@ -1209,7 +1227,7 @@ function makeDhol() {
     { id: "jk", chip: "Nikkah", short: "Jamatkhana", x: 440, y: 605, c: "#8E2450", tag: "Nikkah", name: "Ismaili Jamatkhana – Denver", addr: "8006 E Arapahoe Rd #30, Centennial, CO 80112", note: "Saturday. Time to be announced.", drive: "A short drive from The Franciscan Event Center", lx: -22, ly: 8, anchor: "end" },
     { id: "den", chip: "Airport", short: "Airport", x: 805, y: 55, c: "#B8873B", tag: "Arrive", name: "Denver International Airport", addr: "8500 Peña Blvd, Denver, CO 80249", note: "Rental cars, taxis and rideshares are all at arrivals.", drive: "About 30 to 40 minutes to the venues", lx: -22, ly: 8, anchor: "end" },
     // Suggested hotel. When the booking link and group code arrive, set them in HOTEL above and update the note here.
-    { id: "hotel", chip: "Suggested hotel", short: "Hotel", x: 502, y: 704, c: "#B8873B", tag: "Where to stay", name: "Hilton Garden Inn Denver South Park Meadows Area", label: "Hilton Garden Inn", addr: "9290 Meridian Blvd, Englewood, CO 80112", note: "Our suggested hotel. Booking link and group rate coming soon.", drive: "About 10 to 15 minutes to both venues, and about 40 minutes from the airport", lx: 22, ly: 8 },
+    { id: "hotel", chip: "Suggested hotel", short: "Hotel", x: 502, y: 704, c: "#B8873B", tag: "Where to stay", name: "Hilton Garden Inn Denver South Park Meadows Area", label: "Hilton Garden Inn", addr: "9290 Meridian Blvd, Englewood, CO 80112", note: "Our suggested hotel, with a group rate for our guests. Group code 90A, book by 24th December 2026.", drive: "About 10 to 15 minutes to both venues, and about 40 minutes from the airport. Free parking", lx: 22, ly: 8 },
   ];
   const NS = "http://www.w3.org/2000/svg", g = document.getElementById("pins"), spot = document.getElementById("spot");
   if (!g || !spot) return;
