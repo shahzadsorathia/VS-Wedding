@@ -220,6 +220,7 @@ main, footer { overflow-x: clip; }
 .ev3 a.addr, .spot a.addr { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .ev3 a.addr { color: #D9B9C6; } .ev3 a.addr:hover { color: #FFF4EE; }
 .spot a.addr { display: block; color: var(--muted); } .spot a.addr:hover { color: var(--rose); }
+#hotel-info a.addr { display: block; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1px; } #hotel-info .more { display: block; margin-top: 6px; }
 .ev3 .links { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
 .ev3 .links .btn { padding: 9px 16px; font-size: .7rem; }
 @media (max-width: 860px) { .events3 { grid-template-columns: minmax(0, 1fr); max-width: 460px; margin-inline: auto; } }
@@ -889,18 +890,18 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
       </div>
       <div class="mapwrap">
         <div class="map">
-          <svg viewBox="0 0 1000 700" role="group" aria-label="Map of the Denver area with the airport and both venues">
+          <svg viewBox="0 0 1000 775" role="group" aria-label="Map of the Denver area with the airport, both venues and the suggested hotel">
 <defs><linearGradient id="mtn" x1="0" x2="1"><stop offset="0" stop-color="#E4D2DE"/><stop offset=".7" stop-color="#EDE0E6" stop-opacity=".6"/><stop offset="1" stop-color="#F6EFE6" stop-opacity="0"/></linearGradient><symbol id="shield" viewBox="0 0 40 40"><path d="M5 4 Q20 0 35 4 Q37 24 20 37 Q3 24 5 4Z" fill="#2F5E9E" stroke="#fff" stroke-width="2.5"/><path d="M5.5 4.5 Q20 1 34.5 4.5 L34 11 H6Z" fill="#B23A48"/></symbol><symbol id="oval" viewBox="0 0 40 40"><rect x="2" y="7" width="36" height="26" rx="13" fill="#fff" stroke="#8A7A6A" stroke-width="2.2"/></symbol></defs>
-<rect width="1000" height="700" fill="#F7F0E6"/>
+<rect width="1000" height="775" fill="#F7F0E6"/>
 <path d="M700 377 Q649 287 620 251 Q591 215 553 189 Q515 164 469 158 Q424 152 379 140 Q333 129 275 123 Q217 116 177 153 Q138 190 139 243 Q141 297 139 337 Q137 377 129 420 Q121 464 140 506 Q160 547 197 579 Q233 611 280 636 Q326 661 379 650 Q431 639 465 601 Q498 564 534 543 Q569 522 620 498 Q670 474 685 425 Q700 377 675 332 L649 287" fill="#F1E6DA"/>
-<path d="M0 0 H120 Q90 120 112 230 Q80 330 100 450 Q70 560 95 700 H0Z" fill="url(#mtn)"/>
-<path d="M18 120 l26 -36 l26 36 M40 250 l30 -42 l30 42 M14 380 l26 -36 l26 36 M44 520 l28 -40 l28 40 M16 640 l24 -32 l24 32" fill="none" stroke="#C7A8BC" stroke-width="2" stroke-linejoin="round"/>
+<path d="M0 0 H120 Q90 120 112 230 Q80 330 100 450 Q70 560 95 700 Q80 740 90 775 H0Z" fill="url(#mtn)"/>
+<path d="M18 120 l26 -36 l26 36 M40 250 l30 -42 l30 42 M14 380 l26 -36 l26 36 M44 520 l28 -40 l28 40 M16 640 l24 -32 l24 32 M42 745 l24 -32 l24 32" fill="none" stroke="#C7A8BC" stroke-width="2" stroke-linejoin="round"/>
 <path class="park" d="M587 86 Q572 52 558 41 Q543 29 524 30 Q505 30 486 30 Q467 29 448 39 Q430 49 434 67 Q438 86 441 102 Q443 117 456 129 Q468 141 487 150 Q505 160 523 150 Q541 141 550 127 Q559 113 573 100 Q587 86 580 69 L572 52"/>
 <path class="park" d="M566 506 Q554 484 545 476 Q536 468 525 463 Q513 459 499 458 Q484 458 480 472 Q475 485 471 496 Q467 506 467 519 Q468 531 477 541 Q487 550 500 552 Q513 554 524 547 Q534 540 548 536 Q561 533 564 519 Q566 506 560 495 L554 484"/>
 <path class="park" d="M363 274 Q359 267 357 265 Q354 263 351 262 Q348 262 344 262 Q340 261 338 264 Q335 267 336 270 Q336 274 336 277 Q336 280 339 283 Q341 285 344 287 Q348 288 351 286 Q353 283 356 281 Q358 280 361 277 Q363 274 361 270 L359 267"/>
 <path class="park" d="M335 377 Q332 370 330 367 Q327 365 324 363 Q321 362 317 362 Q313 362 312 366 Q311 370 310 374 Q309 377 309 381 Q309 385 312 388 Q314 391 318 392 Q321 392 324 390 Q327 388 330 386 Q334 385 335 381 Q335 377 334 373 L332 370"/>
 <path class="park" d="M816 560 Q807 545 801 539 Q795 534 786 534 Q778 534 769 533 Q760 532 753 537 Q746 543 748 552 Q749 560 750 567 Q750 575 756 581 Q761 586 770 590 Q778 594 786 589 Q793 584 798 579 Q804 573 810 567 Q816 560 812 552 L807 545"/>
-<path class="river" d="M232 700 Q232 592 240 549 Q248 506 260 463 Q272 420 263 382 Q255 345 252 307 Q248 269 265 242 Q281 215 302 188 Q323 162 348 129 Q373 97 397 65 Q422 32 435 16 L447 0"/><path class="creek" d="M497 506 Q455 463 430 436 Q406 409 381 388 Q356 366 339 348 Q323 330 302 310 Q281 291 268 277 L255 263"/>
+<path class="river" d="M224 775 Q232 700 232 646 Q232 592 240 549 Q248 506 260 463 Q272 420 263 382 Q255 345 252 307 Q248 269 265 242 Q281 215 302 188 Q323 162 348 129 Q373 97 397 65 Q422 32 435 16 L447 0"/><path class="creek" d="M497 506 Q455 463 430 436 Q406 409 381 388 Q356 366 339 348 Q323 330 302 310 Q281 291 268 277 L255 263"/>
 <path class="lake" d="M522 493 Q518 482 513 478 Q508 474 503 475 Q497 475 491 474 Q485 474 479 477 Q474 481 475 487 Q476 493 477 498 Q477 504 481 508 Q485 512 491 515 Q497 518 502 514 Q508 511 511 507 Q514 502 518 498 Q522 493 520 488 L518 482"/>
 <path class="lake" d="M813 566 Q809 559 805 557 Q802 554 799 553 Q795 552 790 552 Q785 551 783 555 Q781 559 781 563 Q780 566 780 570 Q780 574 783 577 Q786 580 790 581 Q795 583 798 580 Q801 577 806 576 Q810 574 811 570 Q813 566 811 563 L809 559"/>
 <path class="lake" d="M180 700 Q174 690 169 686 Q165 683 159 680 Q152 678 145 678 Q137 679 135 685 Q133 691 130 695 Q127 700 127 706 Q128 711 133 716 Q138 720 145 720 Q152 721 158 718 Q164 716 171 714 Q179 712 179 706 Q180 700 177 695 L174 690"/>
@@ -916,13 +917,15 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
 <path class="st" d="M363 0 L363 549"/>
 <path class="st" d="M425 0 L425 635"/>
 <path class="st" d="M487 0 L487 678"/>
+<path class="st" d="M502 668 L502 743"/>
 <path class="st" d="M613 162 L613 678"/>
 <path class="st" d="M224 0 L224 592"/>
-<path class="st" d="M131 0 L131 678"/>
-<path class="st" d="M286 54 L286 700"/>
+<path class="st" d="M131 0 L131 775"/>
+<path class="st" d="M286 54 L286 775"/>
+<path class="st" d="M199 726 L662 726"/>
 <g class="rwy"><path d="M824 21 L894 21"/><path d="M829 57 L894 57"/><path d="M817 -5 L817 75"/><path d="M909 -3 L909 75"/></g>
 <g class="rwy small"><path d="M493 645 L537 669 M507 635 L521 677"/></g>
-<path class="case major" d="M286 0 Q281 162 269 188 Q257 215 248 237 Q240 258 243 280 Q245 302 263 334 Q281 366 302 382 Q323 398 344 409 Q364 420 385 436 Q406 452 418 474 Q430 495 436 517 Q442 538 452 565 Q462 592 468 619 Q474 646 477 673 L480 700"/>
+<path class="case major" d="M286 0 Q281 162 269 188 Q257 215 248 237 Q240 258 243 280 Q245 302 263 334 Q281 366 302 382 Q323 398 344 409 Q364 420 385 436 Q406 452 418 474 Q430 495 436 517 Q442 538 452 565 Q462 592 468 619 Q474 646 477 673 Q480 700 483 738 L487 775"/>
 <path class="case major" d="M0 280 Q99 237 132 218 Q166 198 215 199 Q265 200 315 207 Q364 213 414 213 Q464 213 530 220 Q596 226 646 235 Q695 243 762 262 Q828 280 914 296 L1000 312"/>
 <path class="case hw" d="M427 510 Q488 480 511 463 Q533 446 543 417 Q553 388 556 363 Q560 338 551 312 Q543 286 526 262 Q510 237 505 225 L500 213"/>
 <path class="case hw" d="M215 200 Q281 162 315 135 Q348 108 381 81 Q414 54 455 27 L497 0"/>
@@ -931,8 +934,8 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
 <path class="case hw" d="M609 226 Q632 183 654 156 Q675 129 706 104 Q737 80 762 68 L788 56"/>
 <path class="case hw" d="M0 323 Q132 323 182 323 Q232 323 247 312 L262 302"/>
 <path class="case hw" d="M0 478 Q166 478 224 478 Q281 478 323 481 Q364 485 389 492 L414 500"/>
-<path class="case hw" d="M397 366 Q480 442 509 479 Q538 517 575 565 Q613 614 637 657 L662 700"/>
-<path class="road major" d="M286 0 Q281 162 269 188 Q257 215 248 237 Q240 258 243 280 Q245 302 263 334 Q281 366 302 382 Q323 398 344 409 Q364 420 385 436 Q406 452 418 474 Q430 495 436 517 Q442 538 452 565 Q462 592 468 619 Q474 646 477 673 L480 700"/>
+<path class="case hw" d="M397 366 Q480 442 509 479 Q538 517 575 565 Q613 614 637 657 Q662 700 675 738 L687 775"/>
+<path class="road major" d="M286 0 Q281 162 269 188 Q257 215 248 237 Q240 258 243 280 Q245 302 263 334 Q281 366 302 382 Q323 398 344 409 Q364 420 385 436 Q406 452 418 474 Q430 495 436 517 Q442 538 452 565 Q462 592 468 619 Q474 646 477 673 Q480 700 483 738 L487 775"/>
 <path class="road major" d="M0 280 Q99 237 132 218 Q166 198 215 199 Q265 200 315 207 Q364 213 414 213 Q464 213 530 220 Q596 226 646 235 Q695 243 762 262 Q828 280 914 296 L1000 312"/>
 <path class="road hw" d="M427 510 Q488 480 511 463 Q533 446 543 417 Q553 388 556 363 Q560 338 551 312 Q543 286 526 262 Q510 237 505 225 L500 213"/>
 <path class="road hw" d="M215 200 Q281 162 315 135 Q348 108 381 81 Q414 54 455 27 L497 0"/>
@@ -941,8 +944,8 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
 <path class="road hw" d="M609 226 Q632 183 654 156 Q675 129 706 104 Q737 80 762 68 L788 56"/>
 <path class="road hw" d="M0 323 Q132 323 182 323 Q232 323 247 312 L262 302"/>
 <path class="road hw" d="M0 478 Q166 478 224 478 Q281 478 323 481 Q364 485 389 492 L414 500"/>
-<path class="road hw" d="M397 366 Q480 442 509 479 Q538 517 575 565 Q613 614 637 657 L662 700"/>
-<g transform="translate(283 86)"><g class="sh"><use href="#shield" x="-20" y="-20" width="40" height="40"/><text x="0" y="5" text-anchor="middle" font-size="16" fill="#fff">25</text></g></g>
+<path class="road hw" d="M397 366 Q480 442 509 479 Q538 517 575 565 Q613 614 637 657 Q662 700 675 738 L687 775"/>
+<g transform="translate(278 151)"><g class="sh"><use href="#shield" x="-20" y="-20" width="40" height="40"/><text x="0" y="5" text-anchor="middle" font-size="16" fill="#fff">25</text></g></g>
 <g transform="translate(321 398)"><g class="sh"><use href="#shield" x="-20" y="-20" width="40" height="40"/><text x="0" y="5" text-anchor="middle" font-size="16" fill="#fff">25</text></g></g>
 <g transform="translate(91 209)"><g class="sh"><use href="#shield" x="-20" y="-20" width="40" height="40"/><text x="0" y="5" text-anchor="middle" font-size="16" fill="#fff">70</text></g></g>
 <g transform="translate(662 230)"><g class="sh"><use href="#shield" x="-20" y="-20" width="40" height="40"/><text x="0" y="5" text-anchor="middle" font-size="16" fill="#fff">70</text></g></g>
@@ -952,8 +955,9 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
 <g transform="translate(728 398)"><g class="sh"><use href="#oval" x="-20" y="-20" width="40" height="40"/><text x="0" y="5" text-anchor="middle" font-size="13" fill="#5A4A3A">470</text></g></g>
 <g class="dt"><circle cx="281" cy="292" r="7"/></g>
 <text class="city" x="295" y="300">Downtown Denver</text>
-<text class="town" x="629" y="351" text-anchor="middle">Aurora</text>
-<text class="town" x="596" y="683" text-anchor="middle">Centennial</text>
+<text class="town" x="659" y="338" text-anchor="middle">Aurora</text>
+<text class="town" x="728" y="661" text-anchor="middle">Centennial</text>
+<text class="town minor" x="389" y="750" text-anchor="middle">Lone Tree</text>
 <text class="town minor" x="190" y="472" text-anchor="middle">Englewood</text>
 <text class="town minor" x="91" y="366" text-anchor="middle">Lakewood</text>
 <text class="town minor" x="356" y="108" text-anchor="end">Commerce City</text>
@@ -964,7 +968,7 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
 <text class="park-l minor" x="505" y="67" text-anchor="middle">Arsenal</text>
 <text class="water minor" x="227" y="398" text-anchor="end">South Platte</text>
 <g class="compass" transform="translate(945 70)"><circle r="26"/><path d="M0 -20 L7 4 L0 0 L-7 4Z"/><text y="-30" text-anchor="middle">N</text></g>
-<g class="scale" transform="translate(804 670)"><path d="M0 -6 V0 H156 V-6"/><text x="78" y="-12" text-anchor="middle">5 miles</text></g>
+<g class="scale" transform="translate(804 745)"><path d="M0 -6 V0 H156 V-6"/><text x="78" y="-12" text-anchor="middle">5 miles</text></g>
 <g id="pins"></g>
 </svg>
           <span class="hint">Tap a pin</span>
@@ -1032,7 +1036,7 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
 /* ---------- Fill these in ---------- */
 const RSVP_URL = "https://script.google.com/macros/s/AKfycbybD2ebZSsQfxxWF7kklOMTVtCpKjmN0k9enIuQJRS89h-AsUJW8_U6zwlz4gB2Bcnr/exec";
 // Hotel room block. Fill these in when ready; the card shows "coming soon" until a name is set.
-const HOTEL = { name: "", address: "", code: "", deadline: "", url: "" };
+const HOTEL = { name: "Hilton Garden Inn Denver South Park Meadows Area", address: "9290 Meridian Blvd, Englewood, CO 80112", code: "", deadline: "", url: "" };
 // RSVP deadline as guests should read it, e.g. "1 January 2027". Empty shows "Kindly reply".
 const RSVP_DATE = "15th December 2026";
 // Background music when the tassel is pulled. The song is assets/audio/song.mp3.
@@ -1170,9 +1174,13 @@ function makeDhol() {
   const h = document.getElementById("hotel-btn");
   if (HOTEL.name) {
     document.getElementById("hotel-name").textContent = HOTEL.name;
-    document.getElementById("hotel-info").textContent = [HOTEL.address, HOTEL.code && "Mention " + HOTEL.code + " for our room block", HOTEL.deadline && "Book by " + HOTEL.deadline].filter(Boolean).join(" · ") + ".";
+    const info = document.getElementById("hotel-info"); info.replaceChildren();
+    if (HOTEL.address) { const ad = document.createElement("a"); ad.className = "addr"; ad.textContent = HOTEL.address; ad.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(HOTEL.name + ", " + HOTEL.address); ad.target = "_blank"; ad.rel = "noopener"; info.append(ad); }
+    const more = [HOTEL.code && "Mention " + HOTEL.code + " for our room block", HOTEL.deadline && "Book by " + HOTEL.deadline].filter(Boolean).join(" · ");
+    const tail = document.createElement("span"); tail.className = "more"; tail.textContent = HOTEL.url ? (more ? more + "." : "") : "About 10 to 15 minutes from both venues. Booking link and group rate coming soon.";
+    if (tail.textContent) info.append(tail);
+    document.getElementById("stay-step").textContent = (HOTEL.url ? "Our room block is just below." : "Our suggested hotel is just below.") + " Two big days are ahead.";
   }
-  if (HOTEL.name) document.getElementById("stay-step").textContent = "Our room block is below. Two big days are ahead.";
   if (HOTEL.url) { h.href = HOTEL.url; h.target = "_blank"; h.rel = "noopener"; } else h.hidden = true;
   if (RSVP_DATE) document.getElementById("rsvp-h").innerHTML = "Kindly reply by " + RSVP_DATE.replace(/(\d)(st|nd|rd|th)\b/, '$1<sup class="th">$2</sup>');
   if (CONTACT.name || CONTACT.phone) { const c = document.getElementById("contact"); c.textContent = "Questions? Message " + [CONTACT.name, CONTACT.phone].filter(Boolean).join(" at "); c.hidden = false; }
@@ -1200,8 +1208,8 @@ function makeDhol() {
     { id: "venue", chip: "Venue", short: "Franciscan", x: 530, y: 599, c: "#8E2450", tag: "Pithi / Sangeet · Reception", name: "The Franciscan Event Center", addr: "6553 S Revere Pkwy, Centennial, CO 80111", note: "Friday evening and Saturday evening.", drive: "About 30 to 40 minutes from the airport", lx: 22, ly: 8 },
     { id: "jk", chip: "Nikkah", short: "Jamatkhana", x: 440, y: 605, c: "#8E2450", tag: "Nikkah", name: "Ismaili Jamatkhana – Denver", addr: "8006 E Arapahoe Rd #30, Centennial, CO 80112", note: "Saturday. Time to be announced.", drive: "A short drive from The Franciscan Event Center", lx: -22, ly: 8, anchor: "end" },
     { id: "den", chip: "Airport", short: "Airport", x: 805, y: 55, c: "#B8873B", tag: "Arrive", name: "Denver International Airport", addr: "8500 Peña Blvd, Denver, CO 80249", note: "Rental cars, taxis and rideshares are all at arrivals.", drive: "About 30 to 40 minutes to the venues", lx: -22, ly: 8, anchor: "end" },
-    // Suggested hotel: add x/y (map position), name, addr, note and drive once booked to show its pin.
-    { id: "hotel", chip: "Suggested hotel", short: "Hotel", x: null, y: null, c: "#B8873B", tag: "Where to stay", name: "", addr: "", note: "Our suggested hotel and room block details are coming soon.", drive: "", lx: 22, ly: 8 },
+    // Suggested hotel. When the booking link and group code arrive, set them in HOTEL above and update the note here.
+    { id: "hotel", chip: "Suggested hotel", short: "Hotel", x: 502, y: 704, c: "#B8873B", tag: "Where to stay", name: "Hilton Garden Inn Denver South Park Meadows Area", label: "Hilton Garden Inn", addr: "9290 Meridian Blvd, Englewood, CO 80112", note: "Our suggested hotel. Booking link and group rate coming soon.", drive: "About 10 to 15 minutes to both venues, and about 40 minutes from the airport", lx: 22, ly: 8 },
   ];
   const NS = "http://www.w3.org/2000/svg", g = document.getElementById("pins"), spot = document.getElementById("spot");
   if (!g || !spot) return;
@@ -1211,7 +1219,7 @@ function makeDhol() {
     if (p.x == null) continue;
     const pin = mk("g", { class: "pin", tabindex: "0", role: "button", "aria-label": p.name, transform: `translate(${p.x} ${p.y})` });
     pin.append(mk("circle", { class: "halo", r: 22 }), mk("circle", { class: "dot", r: 11, fill: p.c }));
-    const t = mk("text", { class: "long", x: p.lx, y: p.ly, "text-anchor": p.anchor || "start" }); t.textContent = p.name.replace(" & Amphitheatre", "").replace("Denver International Airport", "Denver Airport (DEN)").replace(" – Denver", "");
+    const t = mk("text", { class: "long", x: p.lx, y: p.ly, "text-anchor": p.anchor || "start" }); t.textContent = (p.label || p.name).replace(" & Amphitheatre", "").replace("Denver International Airport", "Denver Airport (DEN)").replace(" – Denver", "");
     const t2 = mk("text", { class: "short", x: p.lx * 1.3, y: p.ly + 4, "text-anchor": p.anchor || "start" }); t2.textContent = p.short;
     pin.append(t, t2);
     pin.addEventListener("click", () => show(p.id));
