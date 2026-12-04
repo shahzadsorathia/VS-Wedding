@@ -226,7 +226,7 @@ a.btn { text-decoration: none; }
       <a class="mono-link" href="<?= site ?>" target="_top" aria-label="Back to the wedding website" title="Back to the wedding website"><svg class="mono" aria-hidden="true"><use href="#i-mono"/></svg></a>
       <span class="eyebrow">Will you join us?</span>
       <span class="script">Kindly reply</span>
-      <p>Let us know which celebrations you can join</p>
+      <p id="sub">Let us know which celebrations you can join</p>
       <span class="rule" aria-hidden="true"><i></i></span>
     </div>
     <div class="card" id="g-card"></div>
@@ -240,6 +240,10 @@ const EVENTS = [
   { id: "nikkah", name: "Nikkah", when: "Sat 30<sup class='th'>th</sup> Jan · Time TBA" },
   { id: "reception", name: "Reception", when: "Sat 30<sup class='th'>th</sup> Jan · 7:00 PM" },
 ];
+/* Reception-only invitation (the website's r/ link). A reply keeps the invitation it was first sent with. */
+const LINK_ONLY = <?= JSON.stringify(only) ?> === "reception";
+const evsFor = d => d && d.only ? EVENTS.filter(e => e.id === "reception") : EVENTS;
+if (LINK_ONLY) document.getElementById("sub").textContent = "Let us know if you can join us for the Reception";
 const ALL = v => ({ sangeet: v, nikkah: v, reception: v });
 const P = (f, l, a) => ({ f, l, k: false, a: a || ALL(null) });
 const kidTag = x => x.k ? " (child)" : "";
@@ -273,7 +277,7 @@ function stepStart() {
   }
   gc.innerHTML = `
     <div class="start">
-      <button type="button" class="choice-big" id="go-new"><b>Reply to our invitation</b><span>Tell us who's coming and to which celebrations</span></button>
+      <button type="button" class="choice-big" id="go-new"><b>Reply to our invitation</b><span>${LINK_ONLY ? "Tell us who's coming to the Reception" : "Tell us who's coming and to which celebrations"}</span></button>
       <button type="button" class="choice-big alt" id="go-edit"><b>Change an earlier reply</b><span>Look it up with the phone number you used</span></button>
       ${SITE_URL ? `<a class="home-back" href="${esc(SITE_URL)}" target="_top">← Back to the wedding website</a>` : ""}
     </div>`;
@@ -302,7 +306,8 @@ function stepLookup() {
   });
 }
 function stepForm(h) {
-  const draft = h ? JSON.parse(JSON.stringify(h)) : { family: "", side: "", phone: "", people: [P("", "")], note: "" };
+  const draft = h ? JSON.parse(JSON.stringify(h)) : { family: "", side: "", phone: "", people: [P("", "")], note: "", only: LINK_ONLY };
+  const EVS = evsFor(draft);
   let telOk = () => false;
   function render() {
     gc.innerHTML = `
@@ -328,8 +333,8 @@ function stepForm(h) {
           </div>`).join("")}</div>
         <button type="button" class="addg" id="addg">+ Add another guest</button>
       </div>
-      <div class="sec"><span class="lbl">Which celebrations can you join?</span>
-        <div class="events">${EVENTS.map(e => `
+      <div class="sec"><span class="lbl">${draft.only ? "Can you join us for the Reception?" : "Which celebrations can you join?"}</span>
+        <div class="events">${EVS.map(e => `
           <div class="ev" data-ev="${e.id}">
             <div class="ev-top"><h3>${e.name}</h3><small>${e.when}</small></div>
             <div class="quick"><button type="button" data-all="1">Everyone's coming</button><button type="button" data-all="0">None of us can make it</button></div>
@@ -380,11 +385,11 @@ function stepForm(h) {
     if (draft.phone.length !== 10 || !telValid(draft.phone)) { telOk(); $("#tel").classList.add("bad"); $("#tel").scrollIntoView({ block: "center", behavior: "smooth" }); $("#tel").focus(); return err.textContent = !draft.phone ? "Please add your phone number, so you can update your reply later." : draft.phone.length !== 10 ? "Please enter a full 10-digit phone number." : "Please enter a US or Canadian 10-digit number."; }
     const noName = draft.people.findIndex(x => !x.f);
     if (noName > -1) return err.textContent = `Please add a first name for guest ${noName + 1}.`;
-    const miss = draft.people.find(x => EVENTS.some(e => x.a[e.id] === null));
-    if (miss) return err.textContent = `Please choose for ${miss.f} at every celebration.`;
+    const miss = draft.people.find(x => EVS.some(e => x.a[e.id] === null));
+    if (miss) return err.textContent = `Please choose for ${miss.f} ${draft.only ? "at the Reception" : "at every celebration"}.`;
     b.classList.add("busy"); b.textContent = "Sending…"; err.textContent = ""; sending = true;
     try {
-      const r = await server("saveReply", { mode: h ? "edit" : "new", side: draft.side, family: draft.family, phone: draft.phone, note: draft.note, people: draft.people });
+      const r = await server("saveReply", { mode: h ? "edit" : "new", side: draft.side, family: draft.family, phone: draft.phone, note: draft.note, people: draft.people, only: !!draft.only });
       if (r && r.conflict) {
         sending = false; b.classList.remove("busy"); b.textContent = "Send our reply";
         err.innerHTML = `This phone number already has a reply from the <b>${esc(r.existingFamily)} Family</b>. Is that you?<span class="conf"><button type="button" class="btn" id="cf-edit">Change that reply</button><button type="button" class="btn ghost" id="cf-new">Use a different number</button></span>`;
@@ -402,7 +407,9 @@ function stepForm(h) {
   render();
 }
 /* The website link comes from the SITE_URL setting; with none set, the back-to-website links are hidden. */
-const SITE_URL = document.querySelector(".mono-link").getAttribute("href") || "";
+const SITE_BASE = document.querySelector(".mono-link").getAttribute("href") || "";
+const SITE_URL = SITE_BASE && LINK_ONLY ? SITE_BASE.replace(/\/?$/, "/") + "r/" : SITE_BASE;
+if (SITE_URL) document.querySelectorAll(".mono-link").forEach(a => a.setAttribute("href", SITE_URL));
 if (!SITE_URL) document.querySelectorAll(".mono-link").forEach(a => { a.removeAttribute("href"); a.removeAttribute("title"); a.removeAttribute("aria-label"); });
 const CAL = {
   sangeet: { title: "Pithi / Sangeet", dates: "20270129T183000/20270130T000000", loc: "The Franciscan Event Center, 6553 S Revere Pkwy, Centennial, CO 80111" },
@@ -411,28 +418,29 @@ const CAL = {
 };
 const calLink = id => { const c = CAL[id]; const q = new URLSearchParams({ action: "TEMPLATE", text: "Virani & Sorathia's wedding · " + c.title, dates: c.dates, location: c.loc, ctz: "America/Denver" }); if (c.details) q.set("details", c.details); return "https:\/\/calendar.google.com\/calendar\/render?" + q; };
 function personalLine(h) {
-  const yes = EVENTS.filter(e => h.people.some(x => x.a[e.id]));
+  const yes = evsFor(h).filter(e => h.people.some(x => x.a[e.id]));
   if (!yes.length) return "We'll miss you, and thank you for letting us know. You'll be in our hearts on the day.";
   if (yes.length === 3) return "You're coming to everything! We couldn't be happier.";
   const lines = { sangeet: "See you on the dance floor at the Sangeet!", nikkah: "We're so happy you'll be with us for our Nikkah.", reception: "Get ready to celebrate with us at the Reception!" };
   return yes.map(e => lines[e.id]).join(" ");
 }
 function stepDone(h, was) {
-  const allNo = h.people.every(x => EVENTS.every(e => x.a[e.id] === false));
-  const yesEv = EVENTS.filter(e => h.people.some(x => x.a[e.id]));
+  const EVS = evsFor(h);
+  const allNo = h.people.every(x => EVS.every(e => x.a[e.id] === false));
+  const yesEv = EVS.filter(e => h.people.some(x => x.a[e.id]));
   gc.innerHTML = `
     <div class="done">
       <span class="script">${allNo ? "We'll miss you" : "Thank you!"}</span>
       <span class="tchip ${h.side}">Team ${h.side === "bride" ? "Bride" : "Groom"}</span>
       <p class="welcome">${was ? "Your reply has been updated." : "Your reply has been received."}</p>
       <p class="personal">${esc(personalLine(h))}</p>
-      <div class="summary">${EVENTS.map(e => { const y = h.people.filter(x => x.a[e.id]); return `<div><b>${e.name}</b><span class="who">${y.length ? `<span class="chip yes">${y.length} attending</span><small>${esc(y.map(x => x.f + kidTag(x)).join(", "))}</small>` : `<span class="chip no">Not attending</span>`}</span></div>`; }).join("")}</div>
+      <div class="summary">${EVS.map(e => { const y = h.people.filter(x => x.a[e.id]); return `<div><b>${e.name}</b><span class="who">${y.length ? `<span class="chip yes">${y.length} attending</span><small>${esc(y.map(x => x.f + kidTag(x)).join(", "))}</small>` : `<span class="chip no">Not attending</span>`}</span></div>`; }).join("")}</div>
       ${yesEv.length ? `<div class="cal">
         <span class="lbl">Add to your calendar</span>
         <div class="calbtns">${yesEv.map(e => `<a class="calbtn" href="${calLink(e.id)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g></svg>${e.name}</a>`).join("")}</div>
       </div>` : ""}
       <p class="hint">Plans changed? Come back to this page, choose “Change an earlier reply” and use ${esc(fmtPhone(h.phone))}.</p>
-      <div class="actions" style="gap:10px;flex-wrap:wrap">${SITE_URL ? `<a class="btn" href="${esc(SITE_URL)}" target="_top">Back to the wedding website</a>` : ""}<button class="btn ghost" type="button" id="chg">Change my reply</button></div>
+      <div class="actions" style="gap:10px;flex-wrap:wrap">${SITE_URL ? `<a class="btn" href="${esc(h.only && SITE_BASE ? SITE_BASE.replace(/\/?$/, "/") + "r/" : SITE_URL)}" target="_top">Back to the wedding website</a>` : ""}<button class="btn ghost" type="button" id="chg">Change my reply</button></div>
     </div>`;
   $("#chg").addEventListener("click", () => stepForm(h));
 }

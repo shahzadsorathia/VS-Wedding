@@ -90,6 +90,9 @@ td .names { margin-top: 4px; }
 .tchip { display: inline-block; font-family: var(--font-ui); text-transform: uppercase; border-radius: 999px; }
 .tchip.bride { background: #FBE4EE; color: var(--rose); } .tchip.groom { background: #F7EEDB; color: #8A5A1C; }
 .tchip.sm { font-size: .6rem; padding: 2px 8px; vertical-align: middle; letter-spacing: .1em; }
+.tchip.only { background: #EFE7F3; color: #5B3A72; margin-left: 4px; }
+.chip.na { background: #F1ECEA; color: #8C7E7A; }
+.chip.na::before { display: none; }
 .dup { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: #FDF1D6; color: #7A4E0E; font-family: var(--font-ui); font-size: .7rem; letter-spacing: .02em; }
 .rmrep { display: block; margin-top: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid #C98A1E; background: #fff; color: #7A4E0E; font: inherit; font-family: var(--font-ui); font-size: .72rem; cursor: pointer; }
 .rmrep.armed { background: #8E2450; border-color: #8E2450; color: #fff; }
@@ -168,8 +171,10 @@ let state = [], q = "", side = "all";
 function renderDash() {
   const people = state.flatMap(h => h.people);
   $("#kpis").innerHTML = EVENTS.map(e => {
-    const y = people.filter(x => x.a[e.id] === true).length, n = people.filter(x => x.a[e.id] === false).length, t = y + n || 1;
-    const yk = people.filter(x => x.a[e.id] === true && x.k).length;
+    /* Reception-only families were never invited to the Pithi / Sangeet or Nikkah, so they don't count as "can't make it" there. */
+    const inv = (e.id === "reception" ? state : state.filter(h => !h.only)).flatMap(h => h.people);
+    const y = inv.filter(x => x.a[e.id] === true).length, n = inv.filter(x => x.a[e.id] === false).length, t = y + n || 1;
+    const yk = inv.filter(x => x.a[e.id] === true && x.k).length;
     return `<div class="kpi"><h3>${e.name}</h3><div class="big">${y}<small>guests coming</small></div>
       <div class="ak"><span>Adults <b>${y - yk}</b></span><span>Kids <b>${yk}</b></span></div>
       <div class="bar" aria-hidden="true"><i class="y" style="width:${(y / t * 100).toFixed(1)}%"></i><i class="n" style="width:${(n / t * 100).toFixed(1)}%"></i></div>
@@ -180,7 +185,7 @@ function renderDash() {
   const gb = sb.flatMap(h => h.people).length, gg = sg.flatMap(h => h.people).length;
   const kb = sb.flatMap(h => h.people).filter(x => x.k).length, kg = sg.flatMap(h => h.people).filter(x => x.k).length;
   const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-  $("#prog").innerHTML = `<span><b style="color:var(--gold-soft);font-weight:500">${pl(state.length, "family", "families")}</b> replied · <b style="color:var(--gold-soft);font-weight:500">${pl(people.length, "guest", "guests")}</b> listed</span>
+  $("#prog").innerHTML = `<span><b style="color:var(--gold-soft);font-weight:500">${pl(state.length, "family", "families")}</b> replied · <b style="color:var(--gold-soft);font-weight:500">${pl(people.length, "guest", "guests")}</b> listed${state.some(h => h.only) ? ` · ${pl(state.filter(h => h.only).length, "family", "families")} invited to the Reception only` : ""}</span>
     <div class="teams">
       <div class="tm b"><span class="tl">Team Bride</span><span class="tn">${gb}<small>${gb === 1 ? "guest" : "guests"}</small></span><span class="tf">${pl(sb.length, "family", "families")} · ${pl(kb, "kid", "kids")}</span></div>
       <div class="tm g"><span class="tl">Team Groom</span><span class="tn">${gg}<small>${gg === 1 ? "guest" : "guests"}</small></span><span class="tf">${pl(sg.length, "family", "families")} · ${pl(kg, "kid", "kids")}</span></div>
@@ -203,8 +208,8 @@ function renderDash() {
   $("#dupnote").textContent = dups ? `${dups} replies look like possible duplicates (marked below). Check them before giving final numbers; tap “Remove this reply” on the extra one.` : "";
   const td = t.replace(/\D/g, "");
   const rows = state.filter(h => side === "all" || h.side === side).filter(h => !t || h.family.toLowerCase().includes(t) || h.people.some(x => fullName(x).toLowerCase().includes(t)) || (td.length >= 3 && String(h.phone || "").includes(td)));
-  $("#rows").innerHTML = rows.map(h => `<tr><td class="name">${esc(h.family)} Family <span class="tchip sm ${h.side}">${h.side === "bride" ? "Bride" : "Groom"}</span><span class="sub">${esc(h.people.map(x => fullName(x) + kidTag(x)).join(", "))}</span><span class="sub">${esc(fmtPhone(h.phone))} · replied ${esc(h.at)}</span>${dupOf[h.id] ? `<span class="dup">Possible duplicate of ${esc(dupOf[h.id].map(o => o.family + " Family, " + fmtPhone(o.phone)).join("; "))}</span><button type="button" class="rmrep" data-id="${esc(h.id)}" data-phone="${esc(h.phone)}" data-name="${esc(h.family)} Family, ${esc(fmtPhone(h.phone))}">Remove this reply</button>` : ""}</td>
-    ${EVENTS.map(e => { const y = h.people.filter(x => x.a[e.id]); return `<td>${y.length ? `<span class="chip yes">${y.length} of ${h.people.length}</span><span class="sub names">${esc(y.map(x => x.f + kidTag(x)).join(", "))}</span>` : `<span class="chip no">None</span>`}</td>`; }).join("")}
+  $("#rows").innerHTML = rows.map(h => `<tr><td class="name">${esc(h.family)} Family <span class="tchip sm ${h.side}">${h.side === "bride" ? "Bride" : "Groom"}</span>${h.only ? `<span class="tchip sm only">Reception only</span>` : ""}<span class="sub">${esc(h.people.map(x => fullName(x) + kidTag(x)).join(", "))}</span><span class="sub">${esc(fmtPhone(h.phone))} · replied ${esc(h.at)}</span>${dupOf[h.id] ? `<span class="dup">Possible duplicate of ${esc(dupOf[h.id].map(o => o.family + " Family, " + fmtPhone(o.phone)).join("; "))}</span><button type="button" class="rmrep" data-id="${esc(h.id)}" data-phone="${esc(h.phone)}" data-name="${esc(h.family)} Family, ${esc(fmtPhone(h.phone))}">Remove this reply</button>` : ""}</td>
+    ${EVENTS.map(e => { const y = h.people.filter(x => x.a[e.id]); return `<td>${h.only && e.id !== "reception" ? `<span class="chip na">Not invited</span>` : y.length ? `<span class="chip yes">${y.length} of ${h.people.length}</span><span class="sub names">${esc(y.map(x => x.f + kidTag(x)).join(", "))}</span>` : `<span class="chip no">None</span>`}</td>`; }).join("")}
 </tr>`).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);font-family:var(--font-serif);font-style:italic">${state.length ? "No matching names." : "No replies yet."}</td></tr>`;
 }
 let timer = null;
