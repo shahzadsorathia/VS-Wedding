@@ -217,6 +217,7 @@ a.btn { text-decoration: none; }
 .mono-link:hover { transform: scale(1.06); }
 .kid input { accent-color: var(--rose); width: 16px; height: 16px; margin: 0; }
 </style></head><body>
+<span id="only-flag" hidden data-v="<?= only ?>"></span>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-mono" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-width=".6"/><text x="35" y="61" text-anchor="middle" font-size="32" fill="currentColor">V</text><text x="51" y="58" text-anchor="middle" font-size="17" fill="currentColor">&amp;</text><text x="65" y="64" text-anchor="middle" font-size="32" fill="currentColor">S</text></symbol>
 </defs></svg>
@@ -241,7 +242,7 @@ const EVENTS = [
   { id: "reception", name: "Reception", when: "Sat 30<sup class='th'>th</sup> Jan · 7:00 PM" },
 ];
 /* Reception-only invitation (the website's r/ link). A reply keeps the invitation it was first sent with. */
-const LINK_ONLY = <?= JSON.stringify(only) ?> === "reception";
+const LINK_ONLY = document.getElementById("only-flag").getAttribute("data-v") === "reception";
 const evsFor = d => d && d.only ? EVENTS.filter(e => e.id === "reception") : EVENTS;
 if (LINK_ONLY) document.getElementById("sub").textContent = "Let us know if you can join us for the Reception";
 const ALL = v => ({ sangeet: v, nikkah: v, reception: v });
@@ -447,4 +448,7 @@ function stepDone(h, was) {
 gc.innerHTML = `<p class="loading">One moment…</p>`;
 server("getConfig").then(c => { CONFIG = c; stepStart(); }).catch(() => stepStart());
 </script>
+<!-- Visit counter (GoatCounter: no cookies, no personal data). Counts form opens as /rsvp, or /rsvp/reception from the Reception-only link. -->
+<script>window.goatcounter = { path: function () { return LINK_ONLY ? "/rsvp/reception" : "/rsvp"; } };</script>
+<script data-goatcounter="https://sorathia.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
