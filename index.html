@@ -220,6 +220,7 @@ main, footer { overflow-x: clip; }
 .ev3 a.addr, .spot a.addr { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .ev3 a.addr { color: #D9B9C6; } .ev3 a.addr:hover { color: #FFF4EE; }
 .spot a.addr { display: block; color: var(--muted); } .spot a.addr:hover { color: var(--rose); }
+#hotel-info a.addr.tel { display: inline-block; margin-top: 2px; }
 #hotel-info a.addr { display: block; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1px; } #hotel-info .more { display: block; margin-top: 6px; }
 #hotel-info .group { display: block; margin-top: 12px; }
 #hotel-info .group > span { margin: 4px 7px; vertical-align: middle; }
@@ -1047,7 +1048,7 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
 /* ---------- Fill these in ---------- */
 const RSVP_URL = "https://script.google.com/macros/s/AKfycbybD2ebZSsQfxxWF7kklOMTVtCpKjmN0k9enIuQJRS89h-AsUJW8_U6zwlz4gB2Bcnr/exec";
 // Hotel room block. Fill these in when ready; the card shows "coming soon" until a name is set.
-const HOTEL = { name: "Hilton Garden Inn Denver South Park Meadows Area", address: "9290 Meridian Blvd, Englewood, CO 80112", code: "90A", deadline: "24th December 2026", url: "https://group.hiltongardeninn.com/g7bxks" };
+const HOTEL = { name: "Hilton Garden Inn Denver South Park Meadows Area", address: "9290 Meridian Blvd, Englewood, CO 80112", phone: "(303) 824-1550", code: "90D", deadline: "24th December 2026", url: "https://group.hiltongardeninn.com/u7qk0s" };
 // RSVP deadline as guests should read it, e.g. "1 January 2027". Empty shows "Kindly reply".
 const RSVP_DATE = "15th December 2026";
 // Background music when the tassel is pulled. The song is assets/audio/song.mp3.
@@ -1187,6 +1188,7 @@ function makeDhol() {
     document.getElementById("hotel-name").textContent = HOTEL.name;
     const info = document.getElementById("hotel-info"); info.replaceChildren();
     if (HOTEL.address) { const ad = document.createElement("a"); ad.className = "addr"; ad.textContent = HOTEL.address; ad.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(HOTEL.name + ", " + HOTEL.address); ad.target = "_blank"; ad.rel = "noopener"; info.append(ad); }
+    if (HOTEL.phone) { const ph = document.createElement("a"); ph.className = "addr tel"; ph.textContent = HOTEL.phone; ph.href = "tel:+1" + HOTEL.phone.replace(/\D/g, ""); info.append(ph); }
     const tail = document.createElement("span"); tail.className = "more"; tail.textContent = "About 10 to 15 minutes from both venues. Free parking." + (HOTEL.url ? "" : " Booking link and group rate coming soon.");
     info.append(tail);
     if (HOTEL.url && (HOTEL.code || HOTEL.deadline)) {
@@ -1227,7 +1229,7 @@ function makeDhol() {
     { id: "jk", chip: "Nikkah", short: "Jamatkhana", x: 440, y: 605, c: "#8E2450", tag: "Nikkah", name: "Ismaili Jamatkhana – Denver", addr: "8006 E Arapahoe Rd #30, Centennial, CO 80112", note: "Saturday. Time to be announced.", drive: "A short drive from The Franciscan Event Center", lx: -22, ly: 8, anchor: "end" },
     { id: "den", chip: "Airport", short: "Airport", x: 805, y: 55, c: "#B8873B", tag: "Arrive", name: "Denver International Airport", addr: "8500 Peña Blvd, Denver, CO 80249", note: "Rental cars, taxis and rideshares are all at arrivals.", drive: "About 30 to 40 minutes to the venues", lx: -22, ly: 8, anchor: "end" },
     // Suggested hotel. When the booking link and group code arrive, set them in HOTEL above and update the note here.
-    { id: "hotel", chip: "Suggested hotel", short: "Hotel", x: 502, y: 704, c: "#B8873B", tag: "Where to stay", name: "Hilton Garden Inn Denver South Park Meadows Area", label: "Hilton Garden Inn", addr: "9290 Meridian Blvd, Englewood, CO 80112", note: "Our suggested hotel, with a group rate for our guests. Group code 90A, book by 24th December 2026.", drive: "About 10 to 15 minutes to both venues, and about 40 minutes from the airport. Free parking", lx: 22, ly: 8 },
+    { id: "hotel", chip: "Suggested hotel", short: "Hotel", x: 502, y: 704, c: "#B8873B", tag: "Where to stay", name: "Hilton Garden Inn Denver South Park Meadows Area", label: "Hilton Garden Inn", addr: "9290 Meridian Blvd, Englewood, CO 80112", note: "Our suggested hotel, with a group rate for our guests. Group code 90D, book by 24th December 2026. Hotel phone (303) 824-1550.", drive: "About 10 to 15 minutes to both venues, and about 40 minutes from the airport. Free parking", lx: 22, ly: 8 },
   ];
   const NS = "http://www.w3.org/2000/svg", g = document.getElementById("pins"), spot = document.getElementById("spot");
   if (!g || !spot) return;
