@@ -329,7 +329,7 @@ main, footer { overflow-x: clip; }
 .wx { margin-top: clamp(28px, 5vw, 44px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px 32px; align-items: center; padding: clamp(24px, 4vw, 36px); border-radius: 22px; background: linear-gradient(135deg, #FDF3F6 0%, #F3E3EC 55%, #E9E5F2 100%); border: 1px solid rgba(184,135,59,.28); position: relative; overflow: hidden; }
 .wx::after { content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.8), transparent 70%); pointer-events: none; }
 .wx h3 { margin: 4px 0 0; font-family: var(--font-serif); font-weight: 600; font-size: clamp(1.6rem, 3vw, 2rem); color: var(--rose); }
-.wx .stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.wx .stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .wx .stat { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 16px; background: rgba(255,255,255,.7); border: 1px solid rgba(184,135,59,.22); min-width: 0; }
 .wx .stat > div { display: grid; gap: 2px; min-width: 0; }
 .wx .stat .ico { flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; }
@@ -338,13 +338,15 @@ main, footer { overflow-x: clip; }
 .wx .stat.lo .ico { background: radial-gradient(circle at 35% 30%, #F2F4FF, #BFC8EC); color: #3D4F8F; box-shadow: 0 0 0 6px rgba(191,200,236,.3); }
 .wx .stat.hi b { color: #9A5F12; }
 .wx .stat.lo b { color: #3D4F8F; }
+.wx .stat.sn .ico { background: radial-gradient(circle at 35% 30%, #FFFFFF, #CFE3EE); color: #2F6178; box-shadow: 0 0 0 6px rgba(207,227,238,.35); }
+.wx .stat.sn b { color: #2F6178; }
 .wx .stat b { font-family: var(--font-serif); font-weight: 700; font-size: 2.4rem; line-height: 1.05; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .wx .stat b small { font-size: .55em; color: var(--muted); font-weight: 500; }
 .wx .stat > div > span { font-family: var(--font-ui); font-weight: 600; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
 .wx .fine { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 14px 20px; border-radius: 14px; background: rgba(255,255,255,.3); font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.4; color: var(--ink); font-style: italic; font-weight: 700; text-wrap: balance; }
 .wx .fine svg { width: 26px; height: 26px; flex: none; color: #3D4F8F; }
 .wx .btn { position: relative; z-index: 1; }
-@media (max-width: 900px) { .mapwrap { grid-template-columns: minmax(0, 1fr); } .wx .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .mapwrap { grid-template-columns: minmax(0, 1fr); } .wx .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .wx { grid-template-columns: minmax(0, 1fr); } .wx .stats { grid-template-columns: minmax(0, 1fr); } .wx::after { display: none; } .wx .btn { justify-self: start; } .map .pin text { font-size: 38px; } .map .pin text.long, .map .minor, .map .st, .map .scale { display: none; } .map .sh { transform: scale(1.5); } .map .city { font-size: 40px; stroke-width: 8px; } .map .town { font-size: 28px; letter-spacing: .14em; stroke-width: 8px; } .map .area { font-size: 36px; } .map .water { font-size: 28px; stroke-width: 7px; } .map .compass { transform: translate(945px, 70px) scale(1.4); } .map .hint { font-size: .62rem; top: 10px; left: 12px; } .map .pin text.short { display: block; } .map .pin .dot { r: 15; } }
 
 /* rsvp + close */
@@ -998,8 +1000,9 @@ footer small sup.th { letter-spacing: 0; margin-left: -.5em; margin-right: .35em
         </div>
         <a class="btn" target="_blank" rel="noopener" href="https://forecast.weather.gov/MapClick.php?lat=39.5970&amp;lon=-104.8400"><svg><use href="#i-snow"/></svg>Live forecast</a>
         <div class="stats">
-          <div class="stat hi"><span class="ico" aria-hidden="true"><svg><use href="#i-sun"/></svg></span><div><b>47<small>°F</small></b><span>Average January high</span></div></div>
-          <div class="stat lo"><span class="ico" aria-hidden="true"><svg><use href="#i-snow"/></svg></span><div><b>18<small>°F</small></b><span>Average January low</span></div></div>
+          <div class="stat hi"><span class="ico" aria-hidden="true"><svg><use href="#i-sun"/></svg></span><div><b>28<small>°F</small></b><span>Average January high</span></div></div>
+          <div class="stat lo"><span class="ico" aria-hidden="true"><svg><use href="#i-moon"/></svg></span><div><b>10<small>°F</small></b><span>Average January low</span></div></div>
+          <div class="stat sn"><span class="ico" aria-hidden="true"><svg><use href="#i-snow"/></svg></span><div><b>25<small>%</small></b><span>Chance of snow</span></div></div>
         </div>
         <p class="fine"><span>Typical January in Denver brings about 6 inches of snow over around 5 days, so bring a warm coat.</span></p>
       </div>
